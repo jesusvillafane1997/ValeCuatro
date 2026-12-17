@@ -471,7 +471,9 @@ export default function LobbyPage() {
       const supabase = createClient();
       if (isSignUpMode) {
         const redirectTo =
-          typeof window !== 'undefined' ? window.location.origin : undefined;
+          typeof window !== 'undefined'
+            ? `${window.location.origin}/auth/callback`
+            : undefined;
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
