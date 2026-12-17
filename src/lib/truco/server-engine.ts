@@ -127,11 +127,11 @@ export function validateAndApplyServerAction(params: {
     if (state.pendingTruco.callerTeam === actorKey) {
       return { nextState: state, error: 'Tu equipo cantó el Truco; responde el rival.' };
     }
-    // En 3v3 estándar, el Pie del equipo receptor tiene la autoridad final
-    if (state.mode === '3v3' && !state.isPicaPica) {
+    // En 2v2/3v3 estándar, el Pie del equipo receptor tiene la autoridad final
+    if ((state.mode === '2v2' || state.mode === '3v3') && !state.isPicaPica) {
       const pieIdx = getPieSeatIndex(state, actor.team as 'A' | 'B');
       if (pieIdx !== null && pieIdx !== actorSeat) {
-        return { nextState: state, error: 'En 3v3, el Pie del equipo decide sobre el Truco.' };
+        return { nextState: state, error: `En ${state.mode}, el Pie del equipo decide sobre el Truco.` };
       }
     }
     return { nextState: respondTruco(state, actorSeat, action.accept) };
@@ -154,10 +154,10 @@ export function validateAndApplyServerAction(params: {
     if (state.pendingEnvido.callerTeam === actorKey) {
       return { nextState: state, error: 'Tu equipo cantó el Envido; responde el rival.' };
     }
-    if (state.mode === '3v3' && !state.isPicaPica) {
+    if ((state.mode === '2v2' || state.mode === '3v3') && !state.isPicaPica) {
       const pieIdx = getPieSeatIndex(state, actor.team as 'A' | 'B');
       if (pieIdx !== null && pieIdx !== actorSeat) {
-        return { nextState: state, error: 'En 3v3, el Pie del equipo decide sobre el Envido.' };
+        return { nextState: state, error: `En ${state.mode}, el Pie del equipo decide sobre el Envido.` };
       }
     }
     return { nextState: respondEnvido(state, actorSeat, action.accept) };

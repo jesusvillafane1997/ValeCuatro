@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
 
     const { data: match } = await supabase
       .from('matches')
-      .select('id, mode, pool_tier, buy_in_ars, flor_enabled, pica_pica_enabled, game_state')
+      .select('id, mode, pool_tier, buy_in_ars, flor_enabled, pica_pica_enabled, game_state, status, max_seats')
       .eq('id', matchId)
       .single();
 
@@ -35,13 +35,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, state: match.game_state });
     }
 
+    if (match.status !== 'playing') {
+      return NextResponse.json({ error: 'Esperando a que se complete la mesa.' }, { status: 409 });
+    }
+
     const { data: seats } = await supabase
       .from('match_players')
       .select('user_id, seat_index, profiles(display_name)')
       .eq('match_id', matchId)
       .order('seat_index', { ascending: true });
 
-    if (!seats || seats.length < 2) {
+    const requiredSeats = match.max_seats || (match.mode === '1v1' ? 2 : match.mode === '2v2' ? 4 : 6);
+    if (!seats || seats.length < requiredSeats) {
       return NextResponse.json({ error: 'Faltan jugadores para repartir.' }, { status: 409 });
     }
 

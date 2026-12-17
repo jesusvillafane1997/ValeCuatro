@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
@@ -14,10 +14,24 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: 'cover',
+  themeColor: '#0E3324',
+};
+
 export const metadata: Metadata = {
   title: 'Vale Cuatro — Truco Cordobés Online',
   description:
-    'Jugá al Truco Argentino en Córdoba. Mesas 1v1, 3v3 con señas y código, y 6 todos contra todos con pozos en ARS.',
+    'Jugá al Truco Argentino desde el celular. Mesas 1v1, 2v2, salas privadas y pozos en ARS.',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'Vale Cuatro',
+  },
 };
 
 export default function RootLayout({
@@ -27,7 +41,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es-AR" className={`${fraunces.variable} ${plusJakarta.variable}`}>
-      <body className="min-h-screen bg-[#0E3324] text-white font-sans antialiased selection:bg-[#D9B35F]/30">
+      <body className="min-h-[100dvh] bg-[#0E3324] text-white font-sans antialiased selection:bg-[#D9B35F]/30">
         {children}
       </body>
     </html>

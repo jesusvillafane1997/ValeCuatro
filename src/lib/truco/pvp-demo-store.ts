@@ -76,7 +76,7 @@ export function joinOrCreatePvpRoom(params: {
   playerName: string;
 }): PvpRoom {
   const { mode, poolTier, buyInArs, florEnabled, playerId, playerName } = params;
-  const maxSeats = mode === '1v1' ? 2 : 6;
+  const maxSeats = mode === '1v1' ? 2 : mode === '2v2' ? 4 : 6;
   const rooms = getPvpRooms();
 
   // Si el jugador ya está en una sala activa o esperando del mismo modo, devolverla

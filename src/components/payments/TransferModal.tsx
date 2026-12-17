@@ -104,7 +104,22 @@ export function TransferModal({
       )
       .subscribe();
 
+    const poll = setInterval(async () => {
+      const { data } = await supabase
+        .from('transfer_requests')
+        .select('status, match_id, rejection_reason')
+        .eq('id', requestRecord.id)
+        .maybeSingle();
+      if (data && data.status !== 'pending') {
+        setRequestRecord((prev) => (prev ? { ...prev, ...data } : null));
+        if (data.status === 'approved') {
+          soundFX.playGreenlight();
+        }
+      }
+    }, 3000);
+
     return () => {
+      clearInterval(poll);
       supabase.removeChannel(channel);
     };
   }, [requestRecord]);
@@ -365,22 +380,22 @@ export function TransferModal({
               <CheckCircle2 className="w-9 h-9 text-[#0E3324]" />
             </div>
             <h3 className="text-2xl font-bold tracking-tight text-[#F2D283]">
-              ¡Listo, adentro! Ya podés jugar
+              ¡Saldo acreditado! Ya podés jugar
             </h3>
             <p className="text-xs text-[#E4E9E6] max-w-sm mx-auto">
-              Tu buy-in de{' '}
+              Tu depósito de{' '}
               <strong className="tabular-nums text-white">
                 {formatARS(requestRecord.amount_ars)}
               </strong>{' '}
-              ya está acreditado en la mesa de Vale Cuatro.
+              ya está disponible en tu billetera para crear o unirte a una mesa.
             </p>
             <button
               type="button"
-              onClick={() => onApprovedPlay(requestRecord.match_id || `match-${requestRecord.id}`)}
-              className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#D9B35F] to-[#F2D283] hover:opacity-95 text-[#0E3324] font-bold text-sm shadow-lg transition"
+              onClick={() => onApprovedPlay(requestRecord.match_id || '')}
+              className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-[#D9B35F] to-[#F2D283] hover:opacity-95 text-[#0E3324] font-bold text-sm shadow-lg transition min-h-[44px]"
             >
               <Play className="w-4 h-4 fill-current" />
-              Entrar al Paño
+              Volver al Lobby y Jugar
             </button>
           </motion.div>
         )}

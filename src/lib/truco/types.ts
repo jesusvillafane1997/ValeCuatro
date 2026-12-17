@@ -10,8 +10,8 @@ export interface Card {
   label: string;       // e.g. "Ancho de Espadas"
 }
 
-export type GameMode = '1v1' | '3v3' | 'gallo';
-export type PoolTier = 'practice' | '10000' | '20000' | '50000' | '100000';
+export type GameMode = '1v1' | '2v2' | '3v3' | 'gallo';
+export type PoolTier = 'practice' | '10000' | '20000' | '50000' | '100000' | (string & {});
 export type TeamId = 'A' | 'B' | 'SOLO';
 
 export type TrucoLevel = 0 | 2 | 3 | 4;

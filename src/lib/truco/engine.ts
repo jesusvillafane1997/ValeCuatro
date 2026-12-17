@@ -44,7 +44,7 @@ export function createInitialGameState(params: {
     fillWithBots = true,
   } = params;
 
-  const totalSeats = mode === '1v1' ? 2 : 6;
+  const totalSeats = mode === '1v1' ? 2 : mode === '2v2' ? 4 : 6;
   const players: PlayerSeat[] = [];
 
   for (let i = 0; i < totalSeats; i++) {

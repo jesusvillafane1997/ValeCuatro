@@ -131,6 +131,10 @@ export function TrucoTable({
     turnExpiresAt: sbTurnExpiresAt,
     teamSenas: sbTeamSenas,
     actionError: sbActionError,
+    seatsFilled: sbSeatsFilled,
+    maxSeats: sbMaxSeats,
+    matchStatus: sbMatchStatus,
+    refreshMatch: sbRefreshMatch,
     sendAction: sbSendAction,
     broadcastTeamSena: sbBroadcastTeamSena,
   } = usePvpMatch({
@@ -138,15 +142,19 @@ export function TrucoTable({
     userId: localPlayerId,
   });
 
-  // Inicializar manos en servidor si la mesa Supabase aún no repartió
+  // Inicializar manos en servidor si la mesa Supabase está en playing y aún no repartió
   useEffect(() => {
-    if (!supabasePvp || !matchId) return;
+    if (!supabasePvp || !matchId || sbPublicState || sbMatchStatus !== 'playing') return;
     fetch('/api/match/init', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ matchId }),
-    }).catch(() => {});
-  }, [supabasePvp, matchId]);
+    })
+      .then((res) => {
+        if (res.ok) sbRefreshMatch();
+      })
+      .catch(() => {});
+  }, [supabasePvp, matchId, sbPublicState, sbMatchStatus, sbRefreshMatch]);
 
   // Sync PvP room across tabs in real time (Local Demo mode)
   useEffect(() => {
@@ -403,7 +411,13 @@ export function TrucoTable({
           )}
           <Wordmark size="sm" />
           <span className="hidden sm:inline-flex items-center text-xs px-3 py-1 rounded-full bg-[#164A34]/75 border border-white/[0.08] text-[#E4E9E6] font-medium">
-            {mode === '1v1' ? '1v1 Mano a Mano' : mode === '3v3' ? '3v3 En Equipo' : 'Todos contra Todos'}
+            {mode === '1v1'
+              ? '1v1 Mano a Mano'
+              : mode === '2v2'
+              ? '2v2 En Pareja'
+              : mode === '3v3'
+              ? '3v3 En Equipo'
+              : 'Todos contra Todos'}
             {isPvp && <span className="ml-1.5 text-[#F2D283] font-semibold">• PvP Real</span>}
             {buyInArs > 0 && (
               <span className="ml-1.5 text-[#F2D283] font-semibold tabular-nums">
@@ -458,13 +472,19 @@ export function TrucoTable({
                 </h2>
                 <p className="text-xs sm:text-sm text-[#9EB3A8] max-w-md mx-auto">
                   La partida arranca automáticamente cuando se completen los{' '}
-                  <strong className="text-white">{pvpRoom?.maxSeats ?? (mode === '1v1' ? 2 : 6)}</strong> lugares de la mesa ({pvpRoom?.players.length ?? 1}/{pvpRoom?.maxSeats ?? (mode === '1v1' ? 2 : 6)}).
+                  <strong className="text-white">
+                    {supabasePvp ? sbMaxSeats : pvpRoom?.maxSeats ?? (mode === '1v1' ? 2 : mode === '2v2' ? 4 : 6)}
+                  </strong>{' '}
+                  lugares de la mesa ({supabasePvp ? sbSeatsFilled : pvpRoom?.players.length ?? 1}/
+                  {supabasePvp ? sbMaxSeats : pvpRoom?.maxSeats ?? (mode === '1v1' ? 2 : mode === '2v2' ? 4 : 6)}).
                 </p>
               </div>
 
               {/* Seat Slots Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 w-full max-w-lg">
-                {Array.from({ length: pvpRoom?.maxSeats ?? (mode === '1v1' ? 2 : 6) }).map((_, i) => {
+                {Array.from({
+                  length: supabasePvp ? sbMaxSeats : pvpRoom?.maxSeats ?? (mode === '1v1' ? 2 : mode === '2v2' ? 4 : 6),
+                }).map((_, i) => {
                   const occupant = pvpRoom?.players[i];
                   return (
                     <div
@@ -531,7 +551,7 @@ export function TrucoTable({
             {otherPlayers.map((p) => {
               const isTurn = !game.roundFinished && game.turnIndex === p.seatIndex;
               const sena = mergedSenas[p.seatIndex];
-              const isTeammate = mode === '3v3' && p.team === humanSeat.team;
+              const isTeammate = (mode === '2v2' || mode === '3v3') && p.team === humanSeat.team;
 
               return (
                 <div
@@ -770,7 +790,7 @@ export function TrucoTable({
                 </button>
               )}
 
-              {mode === '3v3' && (
+              {(mode === '2v2' || mode === '3v3') && (
                 <div className="relative">
                   <button
                     type="button"
