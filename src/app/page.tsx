@@ -31,7 +31,6 @@ import { Wordmark } from '@/components/Wordmark';
 import {
   FileteadoBottomBracket,
   FileteadoCardFiligree,
-  FileteadoCorner,
 } from '@/components/FileteadoAccents';
 import { TrucoTable } from '@/components/truco/TrucoTable';
 import { RulesModal } from '@/components/truco/RulesModal';
@@ -756,9 +755,6 @@ export default function LobbyPage() {
               animate={{ opacity: 1, y: 0 }}
               className="rounded-2xl bg-[#154732]/90 border border-[#D9B35F]/30 p-5 sm:p-8 shadow-ambient relative overflow-hidden"
             >
-              <FileteadoCorner position="tl" className="top-2 left-2" />
-              <FileteadoCorner position="tr" className="top-2 right-2" />
-
               <div className="text-center space-y-1.5 mb-5">
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F2D283]">
                   Truco Cordobés en Vivo
