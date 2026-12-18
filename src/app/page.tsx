@@ -138,6 +138,7 @@ export default function LobbyPage() {
     bank_holder: 'Vale Cuatro S.R.L.',
   });
 
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUpMode, setIsSignUpMode] = useState(false);
@@ -470,6 +471,11 @@ export default function LobbyPage() {
     try {
       const supabase = createClient();
       if (isSignUpMode) {
+        if (!fullName.trim()) {
+          setAuthError('Ingresá tu nombre completo.');
+          setAuthSubmitting(false);
+          return;
+        }
         const redirectTo =
           typeof window !== 'undefined'
             ? `${window.location.origin}/auth/callback`
@@ -477,7 +483,12 @@ export default function LobbyPage() {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { emailRedirectTo: redirectTo },
+          options: {
+            emailRedirectTo: redirectTo,
+            data: {
+              display_name: fullName.trim(),
+            },
+          },
         });
         if (error) {
           setAuthError(error.message);
@@ -770,6 +781,21 @@ export default function LobbyPage() {
               </div>
 
               <form onSubmit={handleAuthSubmit} className="space-y-3.5">
+                {isSignUpMode && (
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#E4E9E6] mb-1">
+                      Nombre completo
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Ej: Martín González"
+                      className="w-full px-4 py-3 rounded-xl bg-white text-[#0E3324] text-base placeholder:text-[#4F6E61] focus:outline-none focus:ring-2 focus:ring-[#D9B35F]"
+                    />
+                  </div>
+                )}
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#E4E9E6] mb-1">
                     Correo electrónico
@@ -1132,7 +1158,7 @@ export default function LobbyPage() {
                           : 'bg-[#0E3324]/80 text-[#F2D283] border border-[#D9B35F]/35'
                       }`}
                     >
-                      Otro monto
+                      Elegir otro monto
                     </button>
                   </div>
 
@@ -1181,13 +1207,13 @@ export default function LobbyPage() {
                   ) : (
                     <div className="rounded-xl bg-[#0E3324]/80 border border-[#D9B35F]/35 p-3 space-y-1.5">
                       <label className="block text-[11px] text-[#E4E9E6]">
-                        Ingresá el monto personalizado (ARS):
+                        Ingresá el monto que quieras jugar (sin límite, ARS):
                       </label>
                       <input
                         type="number"
                         inputMode="numeric"
                         min={0}
-                        step={500}
+                        step="any"
                         value={customStakeInput}
                         onChange={(e) => setCustomStakeInput(e.target.value)}
                         placeholder="Ej: 150000"
