@@ -865,6 +865,63 @@ export function TrucoTable({
                 </button>
               )}
             </div>
+
+            {/* Mobile Scoreboard Bar at bottom of table */}
+            {!isWaitingForPlayers && (
+              <div className="md:hidden w-full max-w-md mt-1 rounded-2xl bg-[#0E3324]/85 border border-white/10 px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+                {mode === 'gallo' ? (
+                  <div className="flex items-center gap-2 overflow-x-auto w-full">
+                    {[...game.players]
+                      .sort((a, b) => b.score - a.score)
+                      .map((p) => (
+                        <div
+                          key={p.id}
+                          className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/5"
+                        >
+                          <span className="truncate max-w-[68px] text-[#E4E9E6]">
+                            {p.name.split(' ')[0]}
+                          </span>
+                          <strong className="tabular-nums text-[#F2D283]">
+                            {p.score}/30
+                          </strong>
+                        </div>
+                      ))}
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="w-2 h-2 rounded-full bg-[#F2D283] shrink-0" />
+                      <span className="truncate text-[#E4E9E6] font-medium">
+                        {mode === '1v1' ? game.players[0]?.name?.split(' ')[0] ?? 'Eq. A' : 'Eq. A'}
+                      </span>
+                      <strong className="tabular-nums text-white text-sm">
+                        {game.teamScores.A}
+                      </strong>
+                      <span className="text-[10px] text-[#9EB3A8]">
+                        ({game.teamScores.A >= 15 ? 'B' : 'M'})
+                      </span>
+                    </div>
+
+                    <span className="text-[10px] uppercase tracking-wider text-[#F2D283] font-bold shrink-0">
+                      a 30 pts
+                    </span>
+
+                    <div className="flex items-center gap-1.5 min-w-0 justify-end">
+                      <span className="text-[10px] text-[#9EB3A8]">
+                        ({game.teamScores.B >= 15 ? 'B' : 'M'})
+                      </span>
+                      <strong className="tabular-nums text-white text-sm">
+                        {game.teamScores.B}
+                      </strong>
+                      <span className="truncate text-[#E4E9E6] font-medium">
+                        {mode === '1v1' ? game.players[1]?.name?.split(' ')[0] ?? 'Eq. B' : 'Eq. B'}
+                      </span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Match Winner Overlay */}
