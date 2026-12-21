@@ -42,10 +42,6 @@ import { soundFX } from '@/lib/truco/sound';
 import { GameMode, PoolTier, SenaType, TrucoGameState } from '@/lib/truco/types';
 import { formatARS } from '@/lib/format';
 import { Wordmark } from '@/components/Wordmark';
-import {
-  FileteadoTableCornerGold,
-  FileteadoSolDeMayoWatermark,
-} from '@/components/FileteadoAccents';
 import { SpanishCard } from './SpanishCard';
 import { FosforosBoard } from './FosforosBoard';
 
@@ -451,14 +447,6 @@ export function TrucoTable({
       {/* Living Emerald Felt Table (El Paño) */}
       <div className="flex-1 px-2.5 pb-2.5 sm:px-5 sm:pb-5 flex flex-col min-h-0">
         <div className="relative flex-1 min-h-0 rounded-[2rem] sm:rounded-[2.5rem] felt-texture border border-[#C9A24B]/30 shadow-ambient flex flex-col justify-between p-3 sm:p-6 overflow-hidden">
-          {/* Visible Gold Fileteado Porteño Table Corner Scrolls */}
-          <FileteadoTableCornerGold position="tl" className="absolute top-2 left-2 w-14 h-14 sm:w-20 sm:h-20 z-10" />
-          <FileteadoTableCornerGold position="tr" className="absolute top-2 right-2 w-14 h-14 sm:w-20 sm:h-20 z-10" />
-          <FileteadoTableCornerGold position="bl" className="absolute bottom-2 left-2 w-14 h-14 sm:w-20 sm:h-20 z-10" />
-          <FileteadoTableCornerGold position="br" className="absolute bottom-2 right-2 w-14 h-14 sm:w-20 sm:h-20 z-10" />
-
-          {/* Subtle Sol de Mayo Felt Watermark (opacity 0.14) centered in El Paño */}
-          <FileteadoSolDeMayoWatermark className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 sm:w-68 sm:h-68 z-0" />
           {/* Waiting Room Overlay when PvP seats are not full yet */}
           {isWaitingForPlayers && (
             <div className="absolute inset-0 z-40 bg-[#0E3324]/90 backdrop-blur-xl flex flex-col items-center justify-center p-6 text-center gap-5 text-white">

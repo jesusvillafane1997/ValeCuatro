@@ -28,10 +28,6 @@ import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { formatARS } from '@/lib/format';
 import { GameMode, PoolTier } from '@/lib/truco/types';
 import { Wordmark } from '@/components/Wordmark';
-import {
-  FileteadoBottomBracket,
-  FileteadoCardFiligree,
-} from '@/components/FileteadoAccents';
 import { TrucoTable } from '@/components/truco/TrucoTable';
 import { RulesModal } from '@/components/truco/RulesModal';
 import { TransferModal } from '@/components/payments/TransferModal';
@@ -1030,16 +1026,13 @@ export default function LobbyPage() {
                   mobileTab === 'create' ? 'block' : 'hidden lg:block'
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#F2D283]">
-                      Armar Partida
-                    </p>
-                    <h2 className="text-xl font-bold tracking-tight">
-                      Crear Mesa o Sala Privada
-                    </h2>
-                  </div>
-                  <FileteadoCardFiligree className="w-6 h-6" />
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#F2D283]">
+                    Armar Partida
+                  </p>
+                  <h2 className="text-xl font-bold tracking-tight">
+                    Crear Mesa o Sala Privada
+                  </h2>
                 </div>
 
                 {/* 1. Modo */}
@@ -1489,9 +1482,6 @@ export default function LobbyPage() {
           </>
         )}
 
-        <div className="pt-4">
-          <FileteadoBottomBracket />
-        </div>
       </main>
 
       <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />

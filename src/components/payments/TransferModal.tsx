@@ -20,7 +20,6 @@ import {
 } from '@/lib/demo-store';
 import { soundFX } from '@/lib/truco/sound';
 import { GameMode, PoolTier } from '@/lib/truco/types';
-import { FileteadoCardFiligree } from '@/components/FileteadoAccents';
 
 interface TransferModalProps {
   open: boolean;
@@ -220,9 +219,6 @@ export function TransferModal({
         transition={{ type: 'spring', stiffness: 340, damping: 28 }}
         className="bg-[#164A34]/90 backdrop-blur-xl border border-white/[0.12] text-white rounded-[28px] max-w-lg w-full p-6 sm:p-8 shadow-ambient relative max-h-[92vh] overflow-y-auto overflow-x-hidden"
       >
-        <FileteadoCardFiligree position="tl" className="absolute top-2.5 left-2.5 w-9 h-9" />
-        <FileteadoCardFiligree position="bl" className="absolute bottom-2.5 left-2.5 w-9 h-9" />
-        <FileteadoCardFiligree position="br" className="absolute bottom-2.5 right-2.5 w-9 h-9" />
         <button
           onClick={onClose}
           className="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-[#E4E9E6] transition"
