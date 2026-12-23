@@ -332,7 +332,7 @@ export function ProfileTab({
             <h3 className="text-base font-bold">Últimas Partidas</h3>
             {!stats?.recent_matches?.length ? (
               <p className="text-xs text-[#E4E9E6]/80">
-                Todavía no jugaste partidas en Supabase.
+                Todavía no jugaste partidas en Vale Cuatro.
               </p>
             ) : (
               <div className="space-y-2">
