@@ -11,6 +11,8 @@ interface WithdrawalModalProps {
   onClose: () => void;
   availableBalance: number;
   userId: string;
+  defaultCbu?: string;
+  defaultAlias?: string;
 }
 
 export function WithdrawalModal({
@@ -18,10 +20,12 @@ export function WithdrawalModal({
   onClose,
   availableBalance,
   userId,
+  defaultCbu = '',
+  defaultAlias = '',
 }: WithdrawalModalProps) {
   const [amount, setAmount] = useState(String(Math.min(10000, availableBalance || 10000)));
-  const [cbu, setCbu] = useState('');
-  const [alias, setAlias] = useState('');
+  const [cbu, setCbu] = useState(defaultCbu);
+  const [alias, setAlias] = useState(defaultAlias);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

@@ -23,6 +23,10 @@ import {
   KeyRound,
   RefreshCw,
   XCircle,
+  Home,
+  MessageSquare,
+  Trophy,
+  User,
 } from 'lucide-react';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import { formatARS } from '@/lib/format';
@@ -32,6 +36,9 @@ import { TrucoTable } from '@/components/truco/TrucoTable';
 import { RulesModal } from '@/components/truco/RulesModal';
 import { TransferModal } from '@/components/payments/TransferModal';
 import { WithdrawalModal } from '@/components/payments/WithdrawalModal';
+import { GlobalChatTab } from '@/components/lobby/GlobalChatTab';
+import { RankingTab } from '@/components/lobby/RankingTab';
+import { ProfileTab } from '@/components/lobby/ProfileTab';
 
 interface OpenTableRow {
   id: string;
@@ -74,6 +81,7 @@ const MODE_OPTIONS: {
 const QUICK_STAKES = [0, 500, 1000, 1500, 2000, 5000, 10000, 20000, 50000, 100000];
 
 export default function LobbyPage() {
+  const [activeNav, setActiveNav] = useState<'inicio' | 'chat' | 'jugar' | 'ranking' | 'perfil'>('inicio');
   const [mobileTab, setMobileTab] = useState<'tables' | 'create'>('tables');
   const [rulesOpen, setRulesOpen] = useState(false);
 
@@ -128,6 +136,8 @@ export default function LobbyPage() {
   const [authLoading, setAuthLoading] = useState(true);
   const [balanceArs, setBalanceArs] = useState(0);
   const [lockedArs, setLockedArs] = useState(0);
+  const [defaultCbu, setDefaultCbu] = useState('');
+  const [defaultAlias, setDefaultAlias] = useState('');
   const [bankSettings, setBankSettings] = useState({
     bank_alias: 'jesus2210.dolarapp',
     bank_cvu: '0000003100084920192837',
@@ -213,13 +223,15 @@ export default function LobbyPage() {
 
       const { data: profile } = await supabase
         .from('profiles')
-        .select('is_admin, display_name')
+        .select('is_admin, display_name, default_cbu_cvu, default_alias')
         .eq('id', uid)
         .maybeSingle();
 
       if (profile) {
         setIsAdmin(Boolean(profile.is_admin));
         if (profile.display_name) setUserName(profile.display_name);
+        setDefaultCbu(profile.default_cbu_cvu || '');
+        setDefaultAlias(profile.default_alias || '');
       }
 
       // Check if user is in an active playing match
@@ -755,7 +767,7 @@ export default function LobbyPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-3 sm:px-6 pt-4 sm:pt-8 pb-16 space-y-5 relative z-10">
+      <main className="max-w-6xl mx-auto px-3 sm:px-6 pt-4 sm:pt-8 pb-24 space-y-5 relative z-10">
         {!authLoading && !isLoggedIn ? (
           /* Paso 1: Crear cuenta / Iniciar sesión */
           <section className="max-w-md mx-auto pt-2 sm:pt-6">
@@ -964,28 +976,106 @@ export default function LobbyPage() {
               </motion.div>
             )}
 
-            {/* Barra móvil rápida: saldo + retirar + tabs */}
-            <div className="flex items-center justify-between gap-2 sm:hidden">
-              <div className="text-xs text-[#E4E9E6]">
-                Hola, <strong className="text-white">{userName}</strong>
-                {lockedArs > 0 && (
-                  <span className="ml-2 text-[#F2D283]">
-                    (En mesa: {formatARS(lockedArs)})
-                  </span>
-                )}
-              </div>
-              {balanceArs > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setWithdrawOpen(true)}
-                  className="px-3 py-1.5 rounded-full bg-[#154732] text-[#F2D283] text-xs font-semibold inline-flex items-center gap-1"
-                >
-                  <ArrowDownToLine className="w-3.5 h-3.5" />
-                  Retirar
-                </button>
-              )}
-            </div>
+            {/* INICIO */}
+            {activeNav === 'inicio' && (
+              <section className="space-y-4">
+                <div className="rounded-2xl bg-[#154732]/90 border border-[#D9B35F]/30 p-5 sm:p-7 shadow-ambient space-y-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F2D283]">
+                        Inicio
+                      </p>
+                      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                        ¡Bienvenido, {userName}!
+                      </h1>
+                    </div>
+                  </div>
 
+                  <div className="rounded-2xl bg-[#0E3324]/90 border border-[#D9B35F]/30 p-4 sm:p-5 space-y-3">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#9EB3A8]">
+                      Saldo total en tu cuenta
+                    </p>
+                    <p className="text-3xl sm:text-4xl font-extrabold text-[#F2D283] tabular-nums">
+                      {formatARS(balanceArs + lockedArs)}
+                    </p>
+                    <div className="flex flex-wrap gap-4 text-xs text-[#E4E9E6] pt-1">
+                      <span>
+                        Disponible:{' '}
+                        <strong className="text-white tabular-nums">
+                          {formatARS(balanceArs)}
+                        </strong>
+                      </span>
+                      <span>
+                        En mesa:{' '}
+                        <strong className="text-[#F2D283] tabular-nums">
+                          {formatARS(lockedArs)}
+                        </strong>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveNav('jugar')}
+                      className="min-h-[48px] px-5 py-3 rounded-full bg-gradient-to-r from-[#D9B35F] to-[#F2D283] text-[#0E3324] font-extrabold text-sm shadow-lg inline-flex items-center justify-center gap-2"
+                    >
+                      <Swords className="w-4 h-4" />
+                      Ir a Jugar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDepositTarget({
+                          amount: Math.max(500, effectiveStake || 1000),
+                          tier: String(Math.max(500, effectiveStake || 1000)),
+                        })
+                      }
+                      className="min-h-[48px] px-5 py-3 rounded-full bg-white text-[#0E3324] font-bold text-sm inline-flex items-center justify-center gap-2"
+                    >
+                      <Plus className="w-4 h-4" />
+                      Cargar Saldo
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setWithdrawOpen(true)}
+                      className="min-h-[48px] px-5 py-3 rounded-full bg-[#0E3324] border border-white/15 text-white font-bold text-sm inline-flex items-center justify-center gap-2"
+                    >
+                      <ArrowDownToLine className="w-4 h-4 text-[#F2D283]" />
+                      Retirar
+                    </button>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* CHAT */}
+            {activeNav === 'chat' && (
+              <GlobalChatTab userId={userId} userName={userName} />
+            )}
+
+            {/* RANKING */}
+            {activeNav === 'ranking' && <RankingTab userId={userId} />}
+
+            {/* PERFIL */}
+            {activeNav === 'perfil' && (
+              <ProfileTab
+                userId={userId}
+                userName={userName}
+                balanceArs={balanceArs}
+                defaultCbu={defaultCbu}
+                defaultAlias={defaultAlias}
+                onSavedPayout={(cbu, alias) => {
+                  setDefaultCbu(cbu);
+                  setDefaultAlias(alias);
+                }}
+                onOpenWithdraw={() => setWithdrawOpen(true)}
+              />
+            )}
+
+            {/* JUGAR */}
+            {activeNav === 'jugar' && (
+              <>
             {/* Selector de pestañas en mobile */}
             <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#154732]/90 border border-white/10 lg:hidden">
               <button
@@ -1479,10 +1569,51 @@ export default function LobbyPage() {
                 </div>
               </section>
             </div>
+              </>
+            )}
           </>
         )}
 
       </main>
+
+      {isLoggedIn && (
+        <nav
+          aria-label="Navegación principal"
+          className="fixed bottom-0 inset-x-0 z-40 bg-[#0E3324]/95 backdrop-blur-lg border-t border-white/15 pb-[env(safe-area-inset-bottom)]"
+        >
+          <div className="max-w-2xl mx-auto grid grid-cols-5">
+            {(
+              [
+                { id: 'inicio', label: 'Inicio', icon: Home },
+                { id: 'chat', label: 'Chat', icon: MessageSquare },
+                { id: 'jugar', label: 'Jugar', icon: Swords },
+                { id: 'ranking', label: 'Ranking', icon: Trophy },
+                { id: 'perfil', label: 'Perfil', icon: User },
+              ] as const
+            ).map((item) => {
+              const Icon = item.icon;
+              const active = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveNav(item.id)}
+                  className={`min-h-[58px] py-1.5 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition ${
+                    active ? 'text-[#F2D283]' : 'text-[#9EB3A8] hover:text-white'
+                  }`}
+                >
+                  <Icon
+                    className={`w-5 h-5 ${
+                      active ? 'text-[#F2D283]' : 'text-[#9EB3A8]'
+                    }`}
+                  />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       <RulesModal open={rulesOpen} onClose={() => setRulesOpen(false)} />
 
@@ -1513,6 +1644,8 @@ export default function LobbyPage() {
         }}
         availableBalance={balanceArs}
         userId={userId}
+        defaultCbu={defaultCbu}
+        defaultAlias={defaultAlias}
       />
     </div>
   );
