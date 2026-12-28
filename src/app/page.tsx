@@ -139,9 +139,9 @@ export default function LobbyPage() {
   const [defaultCbu, setDefaultCbu] = useState('');
   const [defaultAlias, setDefaultAlias] = useState('');
   const [bankSettings, setBankSettings] = useState({
-    bank_alias: 'jesus2210.dolarapp',
-    bank_cvu: '0000003100084920192837',
-    bank_holder: 'Vale Cuatro S.R.L.',
+    bank_alias: 'Vegas.nrx',
+    bank_cvu: '4530000800019104848300',
+    bank_holder: 'Julian Andres Lopez Prato',
   });
 
   const [fullName, setFullName] = useState('');

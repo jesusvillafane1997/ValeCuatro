@@ -64,9 +64,9 @@ export default function AdminGreenlightPage() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   // Bank & Commission settings
-  const [bankAlias, setBankAlias] = useState('jesus2210.dolarapp');
-  const [bankCvu, setBankCvu] = useState('0000003100084920192837');
-  const [bankHolder, setBankHolder] = useState('Vale Cuatro S.R.L.');
+  const [bankAlias, setBankAlias] = useState('Vegas.nrx');
+  const [bankCvu, setBankCvu] = useState('4530000800019104848300');
+  const [bankHolder, setBankHolder] = useState('Julian Andres Lopez Prato');
   const [commissionPct, setCommissionPct] = useState('8');
 
   // Add new admin by email

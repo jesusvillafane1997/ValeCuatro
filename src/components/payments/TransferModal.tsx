@@ -43,9 +43,9 @@ export function TransferModal({
   gameMode,
   userId,
   userName,
-  bankAlias = 'jesus2210.dolarapp',
-  bankCvu = '0000003100084920192837',
-  bankHolder = 'Vale Cuatro S.R.L.',
+  bankAlias = 'Vegas.nrx',
+  bankCvu = '4530000800019104848300',
+  bankHolder = 'Julian Andres Lopez Prato',
   onApprovedPlay,
 }: TransferModalProps) {
   const [referenceCode, setReferenceCode] = useState('');
@@ -266,7 +266,7 @@ export function TransferModal({
 
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <span className="text-[11px] text-[#5F6368] block">CVU</span>
+                  <span className="text-[11px] text-[#5F6368] block">CBU (Naranja X)</span>
                   <span className="font-mono font-medium text-[#1A1D1B] text-xs sm:text-sm tabular-nums">
                     {bankCvu}
                   </span>
@@ -285,13 +285,23 @@ export function TransferModal({
                 </button>
               </div>
 
-              <div className="flex items-center justify-between pt-2.5 border-t border-[#E4E9E6] text-xs">
-                <span className="text-[#5F6368]">
-                  Titular: <strong className="text-[#1A1D1B]">{bankHolder}</strong>
-                </span>
-                <span className="font-mono font-bold text-[#0E3324] bg-[#F2D283]/45 px-3 py-1 rounded-full tabular-nums">
-                  {referenceCode}
-                </span>
+              <div className="pt-2.5 border-t border-[#E4E9E6] space-y-1.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[#5F6368]">
+                    Titular: <strong className="text-[#1A1D1B]">{bankHolder}</strong>
+                  </span>
+                  <span className="font-mono font-bold text-[#0E3324] bg-[#F2D283]/45 px-3 py-1 rounded-full tabular-nums">
+                    {referenceCode}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5F6368]">
+                  <span>
+                    Caja de ahorro en pesos: <strong className="text-[#1A1D1B] font-mono">1910484830</strong>
+                  </span>
+                  <span>
+                    CUIL: <strong className="text-[#1A1D1B] font-mono">20426414881</strong>
+                  </span>
+                </div>
               </div>
             </div>
 
