@@ -18,16 +18,17 @@ export interface SpanishCardProps {
   dealIndex?: number;
 }
 
-// Flat 4-color Hachazo Plastificados palette (zero gradients)
 const INK = '#111111';
-const YELLOW = '#FACC15';
-const RED = '#DC2626';
-const GREEN = '#16A34A';
-const BLUE = '#38BDF8';
+const YELLOW = '#F3C623';
+const GOLD_LIGHT = '#FCE588';
+const RED = '#C92A2A';
+const GREEN = '#2B7A3E';
+const BLUE = '#4A90D9';
+const SKIN = '#F5CBA7';
 
 /**
  * "La Pinta" — thin solid black rectangular inner border with suit-signaling breaks:
- * Oros: unbroken (0 breaks), Copas: 1 break, Espadas: 2 breaks, Bastos: 3 breaks.
+ * Oros: unbroken, Copas: 1 break, Espadas: 2 breaks, Bastos: 3 breaks.
  */
 function LaPintaFrame({ suit }: { suit: Suit }) {
   const segments =
@@ -56,11 +57,11 @@ function LaPintaFrame({ suit }: { suit: Suit }) {
 }
 
 /**
- * Flat 4-color ink line-art illustrations replicating classic Hachazo Plastificados.
+ * Detailed Hachazo Plastificados suit illustrations (flat ink colors + bold black linework).
  */
 function HachazoSuitArt({
   suit,
-  className = 'w-4 h-4',
+  className = 'w-5 h-5',
   ornate = false,
   inverted = false,
 }: {
@@ -73,126 +74,159 @@ function HachazoSuitArt({
 
   if (suit === 'oro') {
     if (ornate) {
-      // 1 de Oros: crowned profile medallion, crimson/yellow flags, green-and-red crown
+      // 1 de Oros Hachazo: large royal medallion, crowned profile, flags, green/red crown, pedestal
       return (
-        <svg viewBox="0 0 64 64" className={`${className} ${rotClass}`} fill="none">
-          {/* Draped crimson & yellow flags */}
-          <path d="M12 16l13 11-7 10-8-8z" fill={RED} stroke={INK} strokeWidth="1.6" />
-          <path d="M52 16L39 27l7 10 8-8z" fill={RED} stroke={INK} strokeWidth="1.6" />
-          <path d="M9 26l14 5-5 12-9-5z" fill={YELLOW} stroke={INK} strokeWidth="1.6" />
-          <path d="M55 26l-14 5 5 12 9-5z" fill={YELLOW} stroke={INK} strokeWidth="1.6" />
-          {/* Green-and-red crown */}
-          <path d="M20 18l3-7 9 3 9-3 3 7H20z" fill={GREEN} stroke={INK} strokeWidth="1.6" />
-          <rect x="22" y="16" width="20" height="3.5" fill={RED} stroke={INK} strokeWidth="1.3" />
-          <circle cx="32" cy="10" r="2" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
-          {/* Large yellow central medallion with crowned profile head */}
-          <circle cx="32" cy="35" r="14.5" fill={YELLOW} stroke={INK} strokeWidth="1.8" />
-          <circle cx="32" cy="35" r="11" fill="#FEF08A" stroke={INK} strokeWidth="1.2" />
-          {/* Crowned profile head */}
-          <path d="M27 30l2-4 3 2 3-2 2 4H27z" fill={RED} stroke={INK} strokeWidth="1.2" />
+        <svg viewBox="0 0 80 104" className={`${className} ${rotClass}`} fill="none">
+          {/* Crossed flags & spear tips */}
+          <path d="M12 18L40 46L34 52L8 24Z" fill={RED} stroke={INK} strokeWidth="1.5" />
+          <path d="M68 18L40 46L46 52L72 24Z" fill={RED} stroke={INK} strokeWidth="1.5" />
+          <path d="M7 34L36 48L32 56L5 42Z" fill={YELLOW} stroke={INK} strokeWidth="1.5" />
+          <path d="M73 34L44 48L48 56L75 42Z" fill={YELLOW} stroke={INK} strokeWidth="1.5" />
+          <path d="M11 54L34 52L32 62L13 64Z" fill={BLUE} stroke={INK} strokeWidth="1.5" />
+          <path d="M69 54L46 52L48 62L67 64Z" fill={BLUE} stroke={INK} strokeWidth="1.5" />
+          {/* Flag spear tips */}
+          <polygon points="8,14 14,17 10,22" fill={BLUE} stroke={INK} strokeWidth="1.2" />
+          <polygon points="72,14 66,17 70,22" fill={BLUE} stroke={INK} strokeWidth="1.2" />
+
+          {/* Green & red Spanish royal crown */}
+          <path d="M24 27C24 17 56 17 56 27L53 33H27L24 27Z" fill={GREEN} stroke={INK} strokeWidth="1.6" />
+          <path d="M27 25C30 20 50 20 53 25" stroke={YELLOW} strokeWidth="1.4" />
+          <rect x="26" y="29" width="28" height="4.5" rx="1" fill={RED} stroke={INK} strokeWidth="1.4" />
+          <circle cx="32" cy="31.2" r="1.1" fill={YELLOW} />
+          <circle cx="40" cy="31.2" r="1.1" fill={YELLOW} />
+          <circle cx="48" cy="31.2" r="1.1" fill={YELLOW} />
+          <path d="M40 12V19M37 15H43" stroke={INK} strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx="40" cy="18.5" r="2.2" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
+
+          {/* Large central medallion with beaded ring */}
+          <circle cx="40" cy="54" r="20" fill={YELLOW} stroke={INK} strokeWidth="1.8" />
+          <circle cx="40" cy="54" r="17" fill={GOLD_LIGHT} stroke={INK} strokeWidth="1.3" strokeDasharray="2 2.4" />
+          <circle cx="40" cy="54" r="14" fill={YELLOW} stroke={INK} strokeWidth="1.4" />
+
+          {/* Crowned royal profile head facing right */}
+          <path d="M32 45L34 40L38 43L42 40L45 45H32Z" fill={RED} stroke={INK} strokeWidth="1.3" />
           <path
-            d="M28 31c0-1 7-1 8 2l1.5 2.5-1.5 1.5v3.5c-2 1-5 1-7 0V31z"
-            fill={YELLOW}
+            d="M33 46C34 44 43 44 45 48L48 52L46 53.5L46.5 56L44.5 57V62C41 64 36 64 33 61V46Z"
+            fill={GOLD_LIGHT}
             stroke={INK}
-            strokeWidth="1.3"
+            strokeWidth="1.4"
           />
-          <circle cx="33.5" cy="34" r="0.9" fill={INK} />
-          {/* Pedestal */}
-          <path d="M22 51h20l2.5 5h-25L22 51z" fill={RED} stroke={INK} strokeWidth="1.5" />
+          <path d="M36 53C38 55 41 55 43 53" stroke={INK} strokeWidth="1.1" />
+          <circle cx="42.5" cy="50.5" r="1" fill={INK} />
+
+          {/* Ornate pedestal base */}
+          <path d="M24 75H56L62 85H18L24 75Z" fill={BLUE} stroke={INK} strokeWidth="1.6" />
+          <path d="M27 77H53L56 82H24L27 77Z" fill={RED} stroke={INK} strokeWidth="1.2" />
+          <rect x="33" y="75" width="14" height="10" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
         </svg>
       );
     }
 
-    // Standard Oro: serrated/spiked outer rim, 6-pointed star, red dot center
+    // Standard Hachazo Oro: serrated 24-tooth outer sun rim + 6-point star + crimson jewel center
     return (
       <svg viewBox="0 0 48 48" className={`${className} ${rotClass}`} fill="none">
-        <circle
-          cx="24"
-          cy="24"
-          r="18.5"
-          stroke={INK}
-          strokeWidth="2.2"
-          strokeDasharray="2 2"
-        />
-        <circle cx="24" cy="24" r="15.5" fill={YELLOW} stroke={INK} strokeWidth="1.8" />
-        <circle cx="24" cy="24" r="11.5" fill="#FEF08A" stroke={INK} strokeWidth="1.2" />
+        {Array.from({ length: 24 }).map((_, i) => {
+          const deg = i * 15;
+          return (
+            <line
+              key={i}
+              x1="24"
+              y1="2.5"
+              x2="24"
+              y2="6.5"
+              stroke={INK}
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              transform={`rotate(${deg} 24 24)`}
+            />
+          );
+        })}
+        <circle cx="24" cy="24" r="17.2" fill={YELLOW} stroke={INK} strokeWidth="1.7" />
+        <circle cx="24" cy="24" r="13.2" fill={GOLD_LIGHT} stroke={INK} strokeWidth="1.2" />
         {/* 6-pointed star */}
-        <polygon
-          points="24,13 33.5,29.5 14.5,29.5"
-          fill={YELLOW}
-          stroke={INK}
-          strokeWidth="1.2"
-        />
-        <polygon
-          points="24,35 14.5,18.5 33.5,18.5"
-          fill={YELLOW}
-          stroke={INK}
-          strokeWidth="1.2"
-        />
-        <circle cx="24" cy="24" r="2.6" fill={RED} stroke={INK} strokeWidth="1" />
+        <polygon points="24,11.8 34.5,30 13.5,30" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
+        <polygon points="24,36.2 13.5,18 34.5,18" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
+        <circle cx="24" cy="24" r="3.2" fill={RED} stroke={INK} strokeWidth="1.1" />
       </svg>
     );
   }
 
   if (suit === 'copas') {
-    // Bold crimson-and-yellow goblets with green bases and black contour shading
+    // Hachazo Copa: crimson rim, green & yellow fluted chalice, ringed stem, green base
     return (
-      <svg viewBox="0 0 48 48" className={`${className} ${rotClass}`} fill="none">
-        <ellipse cx="24" cy="11.5" rx="12" ry="3.5" fill={YELLOW} stroke={INK} strokeWidth="1.8" />
+      <svg viewBox="0 0 48 56" className={`${className} ${rotClass}`} fill="none">
+        <ellipse cx="24" cy="11" rx="13" ry="4" fill={RED} stroke={INK} strokeWidth="1.7" />
         <path
-          d="M12 11.5c0 10.5 4.5 16.5 12 16.5s12-6 12-16.5H12z"
-          fill={RED}
+          d="M11 11C11 23 15.5 31 24 31C32.5 31 37 23 37 11H11Z"
+          fill={GREEN}
           stroke={INK}
-          strokeWidth="1.8"
+          strokeWidth="1.7"
         />
-        <path d="M17 15v9M24 15.5V27M31 15v9" stroke={YELLOW} strokeWidth="2.2" strokeLinecap="round" />
-        <rect x="21.5" y="28" width="5" height="9" fill={YELLOW} stroke={INK} strokeWidth="1.5" />
-        <ellipse cx="24" cy="32.5" rx="4.5" ry="2" fill={RED} stroke={INK} strokeWidth="1.3" />
-        <path d="M14 40c2-3 18-3 20 0H14z" fill={GREEN} stroke={INK} strokeWidth="1.8" />
+        {/* Vertical yellow flutes */}
+        <path d="M16 14.5C16.5 22 18.5 27 20 29" stroke={YELLOW} strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M24 15V30" stroke={YELLOW} strokeWidth="2.6" strokeLinecap="round" />
+        <path d="M32 14.5C31.5 22 29.5 27 28 29" stroke={YELLOW} strokeWidth="2.4" strokeLinecap="round" />
+        {/* Stem & knop */}
+        <rect x="21.5" y="31" width="5" height="11" fill={GREEN} stroke={INK} strokeWidth="1.5" />
+        <ellipse cx="24" cy="36.5" rx="5" ry="2.2" fill={YELLOW} stroke={INK} strokeWidth="1.4" />
+        {/* Fluted pedestal */}
+        <path d="M14 45C16 40 32 40 34 45H14Z" fill={GREEN} stroke={INK} strokeWidth="1.7" />
+        <rect x="13" y="45" width="22" height="3.5" rx="1" fill={YELLOW} stroke={INK} strokeWidth="1.5" />
       </svg>
     );
   }
 
   if (suit === 'espadas') {
-    // Straight sky-blue blades with yellow crossguards and red/yellow rounded pommels
+    // Hachazo Espada: sky-blue faceted blade, green/yellow crossguard, red pommel & knuckle-bow
     return (
-      <svg viewBox="0 0 48 48" className={`${className} ${rotClass}`} fill="none">
+      <svg viewBox="0 0 48 64" className={`${className} ${rotClass}`} fill="none">
         {ornate && (
           <>
-            <path d="M10 29c-3-6-1-14 5-19" stroke={GREEN} strokeWidth="1.8" strokeLinecap="round" />
-            <path d="M38 29c3-6 1-14-5-19" stroke={GREEN} strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M10 38C6 29 9 19 16 12" stroke={GREEN} strokeWidth="2" strokeLinecap="round" />
+            <path d="M38 38C42 29 39 19 32 12" stroke={GREEN} strokeWidth="2" strokeLinecap="round" />
           </>
         )}
-        <path d="M24 4l4 7.5-1.5 19.5h-5L20 11.5 24 4z" fill={BLUE} stroke={INK} strokeWidth="1.8" />
-        <path d="M24 6v24" stroke="#FFFFFF" strokeWidth="1.3" />
-        <rect x="12" y="29.5" width="24" height="3.5" rx="1.75" fill={YELLOW} stroke={INK} strokeWidth="1.5" />
-        <rect x="22" y="33" width="4" height="5" fill={RED} stroke={INK} strokeWidth="1.4" />
-        <circle cx="24" cy="40.5" r="3.2" fill={RED} stroke={INK} strokeWidth="1.5" />
-        <circle cx="24" cy="40.5" r="1.3" fill={YELLOW} />
+        <path d="M24 4L29 14L27.5 40H20.5L19 14L24 4Z" fill={BLUE} stroke={INK} strokeWidth="1.7" />
+        <path d="M24 5V39" stroke="#EAF2F8" strokeWidth="1.4" />
+        {/* Crossguard */}
+        <path d="M12 39C16 42.5 32 42.5 36 39L34 43C29 45 19 45 14 43L12 39Z" fill={GREEN} stroke={INK} strokeWidth="1.5" />
+        <circle cx="12" cy="40" r="2.2" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
+        <circle cx="36" cy="40" r="2.2" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
+        {/* Knuckle bow & red grip */}
+        <path d="M33 43C37 46 37 54 27 56" stroke={INK} strokeWidth="1.6" strokeLinecap="round" />
+        <rect x="21.5" y="43" width="5" height="9" rx="1.5" fill={RED} stroke={INK} strokeWidth="1.5" />
+        <circle cx="24" cy="55" r="3.8" fill={RED} stroke={INK} strokeWidth="1.5" />
+        <circle cx="24" cy="55" r="1.4" fill={YELLOW} />
       </svg>
     );
   }
 
-  // Bastos: knobby green wooden clubs with red-and-yellow accent bands and rounded buds
+  // Basto Hachazo: organic knotted green/red wooden cudgel with yellow buds
   return (
-    <svg viewBox="0 0 48 48" className={`${className} ${rotClass}`} fill="none">
+    <svg viewBox="0 0 48 64" className={`${className} ${rotClass}`} fill="none">
       <path
-        d="M19.5 41c.6-7 .8-13 0-19-2.2-5.5-1-12.5 4.5-15.5 5.5 3 6.7 10 4.5 15.5-.8 6-.6 12 0 19h-9z"
+        d="M19 54C19.5 44 20 35 18.5 27C16.5 19 17.5 9.5 24 6C30.5 9.5 31.5 19 29.5 27C28 35 28.5 44 29 54H19Z"
         fill={GREEN}
         stroke={INK}
-        strokeWidth="1.8"
+        strokeWidth="1.7"
       />
-      {/* Rounded buds */}
-      <circle cx="20.5" cy="14" r="2.3" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
-      <circle cx="27.5" cy="21" r="2.2" fill={RED} stroke={INK} strokeWidth="1.2" />
-      <circle cx="21" cy="29" r="2.1" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
-      {/* Red-and-yellow accent bands */}
-      <rect x="18.5" y="34" width="11" height="3" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
-      <rect x="17.5" y="37" width="13" height="3.5" fill={RED} stroke={INK} strokeWidth="1.3" />
+      {/* Woodgrain lines */}
+      <path d="M22 14V46M26 17V44" stroke={INK} strokeWidth="0.9" opacity="0.5" strokeLinecap="round" />
+      {/* Yellow & red buds/knots */}
+      <circle cx="18.5" cy="18" r="2.8" fill={YELLOW} stroke={INK} strokeWidth="1.3" />
+      <circle cx="29.5" cy="24" r="2.7" fill={RED} stroke={INK} strokeWidth="1.3" />
+      <circle cx="19" cy="33" r="2.5" fill={YELLOW} stroke={INK} strokeWidth="1.3" />
+      <circle cx="28.5" cy="40" r="2.3" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
+      {/* Red & yellow accent bands */}
+      <rect x="18.5" y="47" width="11" height="3.2" fill={YELLOW} stroke={INK} strokeWidth="1.2" />
+      <rect x="17.5" y="50.5" width="13" height="4" rx="1" fill={RED} stroke={INK} strokeWidth="1.4" />
     </svg>
   );
 }
 
+/**
+ * Rich flat 4-color Hachazo Court Figures (10 Sota, 11 Caballo, 12 Rey).
+ */
 function TraditionalCourtFigure({
   rank,
   suit,
@@ -202,45 +236,58 @@ function TraditionalCourtFigure({
   suit: Suit;
   size: 'sm' | 'md' | 'lg';
 }) {
-  const boxSize = size === 'sm' ? 'w-9 h-12' : size === 'lg' ? 'w-16 h-24' : 'w-13 h-18';
-  const tunicColor =
-    suit === 'oro' ? YELLOW : suit === 'copas' ? RED : suit === 'espadas' ? BLUE : GREEN;
+  const boxClass = size === 'sm' ? 'w-11 h-14' : size === 'lg' ? 'w-20 h-28' : 'w-15 h-22';
 
   return (
-    <div className={`${boxSize} rounded border border-[#111111]/40 flex flex-col items-center justify-between p-0.5 bg-white`}>
-      <svg viewBox="0 0 40 44" className="w-full h-full" fill="none">
+    <div className={`${boxClass} rounded border border-[#111111]/45 flex flex-col items-center justify-between p-0.5 bg-white overflow-hidden`}>
+      <svg viewBox="0 0 60 76" className="w-full h-full" fill="none">
         {rank === 12 && (
           <>
-            <path d="M11 14l3-7 6 4 6-4 3 7H11z" fill={YELLOW} stroke={INK} strokeWidth="1.5" />
-            <circle cx="20" cy="20" r="5" fill="#FDE68A" stroke={INK} strokeWidth="1.4" />
-            <path d="M15 21c1 4 9 4 10 0" fill={INK} />
-            <path d="M10 40c1-9 4-13 10-13s9 4 10 13H10z" fill={tunicColor} stroke={INK} strokeWidth="1.5" />
-            <path d="M20 27v13" stroke={RED} strokeWidth="2" />
+            {/* Rey: Crowned bearded king in rich crimson/blue/green royal robe */}
+            <path d="M18 18L21 9L27 14L30 8L33 14L39 9L42 18H18Z" fill={YELLOW} stroke={INK} strokeWidth="1.6" />
+            <rect x="19" y="16" width="22" height="3.5" fill={RED} stroke={INK} strokeWidth="1.3" />
+            <circle cx="30" cy="25" r="6.5" fill={SKIN} stroke={INK} strokeWidth="1.5" />
+            <path d="M24 27C25 32 35 32 36 27" fill={INK} />
+            {/* Royal robe */}
+            <path d="M14 72L19 36C22 33 38 33 41 36L46 72H14Z" fill={RED} stroke={INK} strokeWidth="1.6" />
+            <path d="M22 36L25 72H35L38 36H22Z" fill={BLUE} stroke={INK} strokeWidth="1.4" />
+            <path d="M17 50H43" stroke={YELLOW} strokeWidth="3.2" />
+            <path d="M17 50H43" stroke={INK} strokeWidth="1" />
+            {/* Green collar */}
+            <path d="M21 35L30 41L39 35" fill={GREEN} stroke={INK} strokeWidth="1.4" />
           </>
         )}
         {rank === 11 && (
           <>
+            {/* Caballo: Armored rider on rearing steed */}
             <path
-              d="M12 38c0-7 3-11 7-13l-2-7 5-3 3 4c3 1 5 4 5 9l-3 10H12z"
+              d="M12 68C12 52 17 42 25 38L23 26L31 20L36 27C42 29 47 36 47 47L41 68H12Z"
               fill={RED}
               stroke={INK}
-              strokeWidth="1.5"
+              strokeWidth="1.6"
             />
-            <circle cx="20" cy="11" r="3.8" fill="#FDE68A" stroke={INK} strokeWidth="1.3" />
-            <path d="M16 9h8l-1-3h-6l-1 3z" fill={BLUE} stroke={INK} strokeWidth="1" />
-            <path d="M24 22l6-4" stroke={YELLOW} strokeWidth="2" strokeLinecap="round" />
+            {/* Saddle & trappings */}
+            <path d="M20 48H43L40 58H18L20 48Z" fill={GREEN} stroke={INK} strokeWidth="1.4" />
+            <path d="M22 52H41" stroke={YELLOW} strokeWidth="2.5" />
+            {/* Rider */}
+            <circle cx="29" cy="14" r="5" fill={SKIN} stroke={INK} strokeWidth="1.4" />
+            <path d="M23 12C25 7 33 7 35 12H23Z" fill={BLUE} stroke={INK} strokeWidth="1.3" />
+            <path d="M34 34L48 24" stroke={YELLOW} strokeWidth="2.6" strokeLinecap="round" />
           </>
         )}
         {rank === 10 && (
           <>
-            <path d="M13 13c2-3 12-3 14 0H13z" fill={GREEN} stroke={INK} strokeWidth="1.3" />
-            <circle cx="20" cy="18" r="4.5" fill="#FDE68A" stroke={INK} strokeWidth="1.3" />
-            <path d="M12 40l2-15h12l2 15H12z" fill={BLUE} stroke={INK} strokeWidth="1.5" />
-            <path d="M14 30h12" stroke={YELLOW} strokeWidth="2" />
+            {/* Sota: Standing page with feathered beret & tunic */}
+            <path d="M20 17C23 11 37 11 40 17H20Z" fill={GREEN} stroke={INK} strokeWidth="1.5" />
+            <path d="M36 12L44 8" stroke={RED} strokeWidth="2.2" strokeLinecap="round" />
+            <circle cx="30" cy="24" r="6" fill={SKIN} stroke={INK} strokeWidth="1.5" />
+            <path d="M16 72L21 34H39L44 72H16Z" fill={BLUE} stroke={INK} strokeWidth="1.6" />
+            <path d="M20 48H40L42 56H18L20 48Z" fill={RED} stroke={INK} strokeWidth="1.4" />
+            <path d="M20 48H40" stroke={YELLOW} strokeWidth="2.6" />
           </>
         )}
       </svg>
-      <div className="flex items-center justify-center">
+      <div className="flex items-center justify-center pb-0.5">
         <HachazoSuitArt suit={suit} className={size === 'sm' ? 'w-4 h-4' : 'w-5 h-5'} />
       </div>
     </div>
@@ -265,12 +312,17 @@ function ProceduralCardCenter({
       <HachazoSuitArt
         suit={suit}
         ornate
-        className={size === 'sm' ? 'w-11 h-11' : size === 'lg' ? 'w-20 h-20' : 'w-16 h-16'}
+        className={size === 'sm' ? 'w-12 h-14' : size === 'lg' ? 'w-22 h-28' : 'w-16 h-22'}
       />
     );
   }
 
-  const pipSize = size === 'sm' ? 'w-4 h-4' : size === 'lg' ? 'w-7 h-7' : 'w-5 h-5 sm:w-6 sm:h-6';
+  const pipSize =
+    size === 'sm'
+      ? 'w-4 h-4'
+      : size === 'lg'
+      ? 'w-7 h-7'
+      : 'w-5 h-5 sm:w-6 sm:h-6';
 
   if (rank === 2) {
     return (
@@ -372,12 +424,11 @@ export function SpanishCard({
 
   const dims =
     size === 'sm'
-      ? 'w-14 aspect-[2/3] rounded-[7px]'
+      ? 'w-15 aspect-[2/3] rounded-[7px]'
       : size === 'lg'
       ? 'w-24 sm:w-28 aspect-[2/3] rounded-[10px]'
-      : 'w-20 sm:w-22 aspect-[2/3] rounded-[9px]';
+      : 'w-21 sm:w-24 aspect-[2/3] rounded-[9px]';
 
-  // Deep emerald green & warm gold Fileteado Porteño card back
   if (faceDown) {
     return (
       <motion.div
@@ -432,7 +483,7 @@ export function SpanishCard({
           : 'border-[#D4D4D4]'
       } ${onClick && !disabled ? 'cursor-pointer' : 'cursor-default'}`}
     >
-      {/* Subtle glossy/plastified sheen (soft top-left specular highlight) */}
+      {/* Subtle glossy/plastified sheen */}
       <div className="pointer-events-none absolute inset-0 z-20 bg-[linear-gradient(135deg,rgba(255,255,255,0.45)_0%,rgba(255,255,255,0)_45%)]" />
 
       {activeAsset ? (
@@ -444,17 +495,14 @@ export function SpanishCard({
         />
       ) : (
         <>
-          {/* "La Pinta" solid black inner border */}
           <LaPintaFrame suit={resolvedSuit} />
 
-          {/* Top-left solid black serif numeral (no suit symbol next to corner number) */}
           <div className="relative z-10 flex items-start justify-start leading-none pl-0.5 pt-0.5">
             <span className="font-serif font-bold text-xs sm:text-sm tabular-nums tracking-tighter text-[#111111]">
               {resolvedRank}
             </span>
           </div>
 
-          {/* Flat 4-color Hachazo SVG Center */}
           <div className="relative z-10 flex items-center justify-center flex-1 py-0.5">
             <ProceduralCardCenter
               rank={resolvedRank}
@@ -463,7 +511,6 @@ export function SpanishCard({
             />
           </div>
 
-          {/* Bottom-right 180-deg rotated black serif numeral */}
           <div className="relative z-10 flex items-start justify-start leading-none pl-0.5 pt-0.5 rotate-180">
             <span className="font-serif font-bold text-xs sm:text-sm tabular-nums tracking-tighter text-[#111111]">
               {resolvedRank}
