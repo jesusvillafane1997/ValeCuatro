@@ -67,14 +67,6 @@ const QUICK_REACTIONS = [
   '¡Vamos todavía! 🧉',
 ];
 
-function getSlapRotation(cardId: string, index: number): number {
-  let hash = index * 17;
-  for (let i = 0; i < cardId.length; i++) {
-    hash = (hash * 31 + cardId.charCodeAt(i)) % 97;
-  }
-  return (hash % 9) - 4;
-}
-
 export function TrucoTable({
   matchId,
   mode,
@@ -352,34 +344,31 @@ export function TrucoTable({
   }, [game.trucoLevel]);
 
   const canCallTruco =
-    !isWaitingForPlayers &&
-    !game.matchWinner &&
-    !game.roundFinished &&
-    !game.pendingTruco &&
-    !game.pendingEnvido &&
+    isHumanTurn &&
     nextTrucoLabel !== null &&
-    game.trucoOwnerTeam !== humanKey &&
-    !humanSeat.folded;
+    game.trucoOwnerTeam !== humanKey;
+
+  const canRaiseTruco =
+    mustRespondTruco &&
+    nextTrucoLabel !== null &&
+    game.trucoLevel < 4;
 
   const canCallEnvido =
-    !isWaitingForPlayers &&
-    !game.matchWinner &&
-    !game.roundFinished &&
+    isHumanTurn &&
     !game.envidoPlayed &&
     game.currentHandIndex === 0 &&
-    game.trucoLevel === 0 &&
-    !game.pendingTruco &&
-    !humanSeat.folded &&
-    (!game.pendingEnvido || game.pendingEnvido.callerTeam !== humanKey);
+    game.trucoLevel === 0;
+
+  const canRaiseEnvido =
+    mustRespondEnvido &&
+    !game.pendingEnvido?.chain.includes('falta_envido');
 
   const canCallFlor =
-    !isWaitingForPlayers &&
+    isHumanTurn &&
     game.florEnabled &&
     humanSeat.hasFlor &&
     !game.florPlayed &&
-    game.currentHandIndex === 0 &&
-    !game.roundFinished &&
-    !game.matchWinner;
+    game.currentHandIndex === 0;
 
   const otherPlayers = game.players.filter((p) => p.seatIndex !== mySeatIndex);
   const netPrize = Math.round(game.escrowArs * 0.92);
@@ -503,20 +492,20 @@ export function TrucoTable({
             </div>
           )}
 
-          {/* Floating Fósforos Tray */}
+          {/* Top Fósforos Scoreboard (visible on mobile & desktop) */}
           {!isWaitingForPlayers && (
-            <div className="hidden md:block absolute top-4 right-4 z-20 w-64">
+            <div className="relative z-20 w-full max-w-sm mx-auto md:max-w-none md:w-64 md:absolute md:top-4 md:right-4 mb-1 md:mb-0">
               {mode === 'gallo' ? (
-                <div className="bg-[#164A34]/75 backdrop-blur-xl border border-white/[0.08] rounded-3xl p-3.5 text-white shadow-ambient">
-                  <div className="text-[10px] uppercase tracking-wider text-[#9EB3A8] font-semibold mb-2">
+                <div className="bg-[#164A34]/85 backdrop-blur-xl border border-white/[0.1] rounded-2xl p-2.5 sm:p-3.5 text-white shadow-ambient">
+                  <div className="text-[10px] uppercase tracking-wider text-[#9EB3A8] font-semibold mb-1.5">
                     Tabla Gallo (30 pts)
                   </div>
-                  <div className="space-y-1">
+                  <div className="grid grid-cols-2 md:grid-cols-1 gap-1">
                     {[...game.players]
                       .sort((a, b) => b.score - a.score)
                       .map((p) => (
-                        <div key={p.id} className="flex justify-between text-xs">
-                          <span className="truncate">{p.name}</span>
+                        <div key={p.id} className="flex justify-between text-xs gap-2">
+                          <span className="truncate">{p.name.split(' ')[0]}</span>
                           <span className="font-bold tabular-nums text-[#F2D283]">{p.score}</span>
                         </div>
                       ))}
@@ -636,52 +625,127 @@ export function TrucoTable({
                 ))}
               </div>
             )}
-            <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3.5 px-5 py-3.5 rounded-3xl bg-black/15 border border-white/[0.06] min-h-[104px] sm:min-h-[130px] max-w-2xl w-full">
-              {game.tableCards.length === 0 ? (
-                <span className="text-xs text-[#9EB3A8] font-medium">
-                  Ronda {game.roundNumber} — {isHumanTurn ? '¡Es tu turno! Jugá una carta' : `Turno de ${game.players[game.turnIndex]?.name ?? 'rival'}`}
-                </span>
-              ) : (
-                game.tableCards.map((entry, idx) => {
-                  const owner = game.players[entry.seatIndex];
-                  const rot = getSlapRotation(entry.card.id, idx);
-                  return (
-                    <div key={`${entry.card.id}-${idx}`} className="flex flex-col items-center gap-1">
-                      <SpanishCard card={entry.card} size="sm" slapRotation={rot} />
-                      <span className="text-[10px] text-[#E4E9E6] font-medium max-w-[68px] truncate">
-                        {owner?.name.split(' ')[0]}
+            {/* Divided 3-Baza Placement: Winning Card Stacked on Top */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 px-3 sm:px-5 py-3 rounded-3xl bg-black/15 border border-white/[0.08] min-h-[120px] sm:min-h-[146px] max-w-2xl w-full">
+              {([0, 1, 2] as const).map((bazaIdx) => {
+                const bazaEntries = game.tableCards.filter((e) => e.handIndex === bazaIdx);
+                const maxPower =
+                  bazaEntries.length > 0
+                    ? Math.max(...bazaEntries.map((e) => e.card.power))
+                    : 0;
+                // Sort ascending by power so the winning card renders last & on top
+                const sorted = [...bazaEntries].sort((a, b) => a.card.power - b.card.power);
+                const topWinners = bazaEntries.filter((e) => e.card.power === maxPower);
+                const isTie = bazaEntries.length >= 2 && topWinners.length > 1;
+
+                return (
+                  <div
+                    key={bazaIdx}
+                    className="flex flex-col items-center justify-between rounded-2xl bg-white/[0.03] border border-white/[0.06] p-1.5 sm:p-2 min-h-[104px]"
+                  >
+                    <div className="flex items-center justify-between w-full px-1 mb-1">
+                      <span className="text-[9px] font-bold uppercase tracking-wider text-[#9EB3A8]">
+                        {bazaIdx + 1}ª
                       </span>
+                      {bazaEntries.length > 0 && (
+                        <span className="text-[9px] font-bold text-[#F2D283] truncate max-w-[60px]">
+                          {isTie
+                            ? 'Parda'
+                            : game.players[topWinners[0].seatIndex]?.name.split(' ')[0]}
+                        </span>
+                      )}
                     </div>
-                  );
-                })
-              )}
+
+                    {sorted.length === 0 ? (
+                      <div className="flex-1 flex items-center justify-center">
+                        <span className="text-[10px] text-white/25">
+                          {bazaIdx === game.currentHandIndex && !game.roundFinished
+                            ? isHumanTurn
+                              ? 'Tu turno'
+                              : 'En juego'
+                            : '—'}
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="relative flex flex-col items-center justify-center flex-1 py-0.5">
+                        {sorted.map((entry, idx) => {
+                          const isWinner = entry.card.power === maxPower && !isTie && sorted.length > 1;
+                          return (
+                            <div
+                              key={`${entry.card.id}-${idx}`}
+                              style={{ zIndex: idx + 1 }}
+                              className={idx > 0 ? '-mt-12 sm:-mt-14' : ''}
+                            >
+                              <SpanishCard
+                                card={entry.card}
+                                size="sm"
+                                highlighted={isWinner}
+                                slapRotation={idx === 0 ? -3 : 2}
+                              />
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
 
-          {/* Bottom Hand + Floating Frosted Action Dock */}
-          <div className="relative z-20 flex flex-col items-center gap-3">
-            <div className="flex items-end justify-center gap-2.5 sm:gap-3.5">
-              {humanSeat.hand.map((card, idx) => (
-                <SpanishCard
-                  key={card.id}
-                  card={card}
-                  size="md"
-                  dealIndex={idx}
-                  disabled={!isHumanTurn}
-                  highlighted={isHumanTurn}
-                  onClick={() => {
-                    if (!isHumanTurn) return;
-                    soundFX.playCardSnap();
-                    dispatchAction({ type: 'play_card', cardId: card.id });
-                  }}
-                />
-              ))}
+          {/* Bottom Pinched Hand + Contextual Action Dock */}
+          <div className="relative z-20 flex flex-col items-center gap-2.5">
+            <div className="flex items-end justify-center pt-2">
+              {humanSeat.hand.map((card, idx) => {
+                const count = humanSeat.hand.length;
+                const angle =
+                  count === 3
+                    ? idx === 0
+                      ? -11
+                      : idx === 2
+                      ? 11
+                      : 0
+                    : count === 2
+                    ? idx === 0
+                      ? -6
+                      : 6
+                    : 0;
+                const yOffset =
+                  count === 3 && idx !== 1 ? 8 : count === 2 ? 3 : 0;
+
+                return (
+                  <div
+                    key={card.id}
+                    style={{
+                      transform: `translateY(${yOffset}px)`,
+                      zIndex: idx + 1,
+                    }}
+                    className={`origin-bottom transition-transform ${
+                      idx > 0 ? '-ml-4 sm:-ml-5' : ''
+                    }`}
+                  >
+                    <SpanishCard
+                      card={card}
+                      size="md"
+                      dealIndex={idx}
+                      slapRotation={angle}
+                      disabled={!isHumanTurn}
+                      highlighted={isHumanTurn}
+                      onClick={() => {
+                        if (!isHumanTurn) return;
+                        soundFX.playCardSnap();
+                        dispatchAction({ type: 'play_card', cardId: card.id });
+                      }}
+                    />
+                  </div>
+                );
+              })}
             </div>
 
-            {/* Frosted Emerald Glass Dock */}
-            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-[#164A34]/85 backdrop-blur-xl border border-white/[0.1] text-white rounded-full px-4 py-2 shadow-ambient">
+            {/* Frosted Emerald Glass Dock — Contextual Options Only */}
+            <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-[#164A34]/85 backdrop-blur-xl border border-white/[0.1] text-white rounded-full px-3.5 py-2 shadow-ambient">
               <span className="text-xs font-medium text-[#9EB3A8] tabular-nums px-1.5">
-                {humanSeat.name} • Envido: <strong className="text-[#F2D283]">{humanSeat.envidoPoints}</strong>
+                {humanSeat.name.split(' ')[0]} • Envido: <strong className="text-[#F2D283]">{humanSeat.envidoPoints}</strong>
               </span>
 
               {(mustRespondTruco || mustRespondEnvido) && (
@@ -713,6 +777,46 @@ export function TrucoTable({
                     className="px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white font-semibold text-xs transition active:scale-95"
                   >
                     No quiero
+                  </button>
+                </>
+              )}
+
+              {canRaiseTruco && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    soundFX.playCallout();
+                    dispatchAction({ type: 'call_truco' });
+                  }}
+                  className="px-4 py-1.5 rounded-full bg-gradient-to-r from-[#D9B35F] to-[#F2D283] hover:opacity-95 text-[#0E3324] font-bold text-xs shadow-sm transition active:scale-95"
+                >
+                  ¡{nextTrucoLabel}!
+                </button>
+              )}
+
+              {canRaiseEnvido && (
+                <>
+                  {!game.pendingEnvido?.chain.includes('real_envido') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        soundFX.playCallout();
+                        dispatchAction({ type: 'call_envido', callType: 'real_envido' });
+                      }}
+                      className="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[#F2D283] font-semibold text-xs transition active:scale-95"
+                    >
+                      Real Envido
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundFX.playCallout();
+                      dispatchAction({ type: 'call_envido', callType: 'falta_envido' });
+                    }}
+                    className="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-[#F2D283] font-semibold text-xs transition active:scale-95"
+                  >
+                    Falta Envido
                   </button>
                 </>
               )}
@@ -865,63 +969,6 @@ export function TrucoTable({
                 </button>
               )}
             </div>
-
-            {/* Mobile Scoreboard Bar at bottom of table */}
-            {!isWaitingForPlayers && (
-              <div className="md:hidden w-full max-w-md mt-1 rounded-2xl bg-[#0E3324]/85 border border-white/10 px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
-                {mode === 'gallo' ? (
-                  <div className="flex items-center gap-2 overflow-x-auto w-full">
-                    {[...game.players]
-                      .sort((a, b) => b.score - a.score)
-                      .map((p) => (
-                        <div
-                          key={p.id}
-                          className="shrink-0 flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/5"
-                        >
-                          <span className="truncate max-w-[68px] text-[#E4E9E6]">
-                            {p.name.split(' ')[0]}
-                          </span>
-                          <strong className="tabular-nums text-[#F2D283]">
-                            {p.score}/30
-                          </strong>
-                        </div>
-                      ))}
-                  </div>
-                ) : (
-                  <>
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="w-2 h-2 rounded-full bg-[#F2D283] shrink-0" />
-                      <span className="truncate text-[#E4E9E6] font-medium">
-                        {mode === '1v1' ? game.players[0]?.name?.split(' ')[0] ?? 'Eq. A' : 'Eq. A'}
-                      </span>
-                      <strong className="tabular-nums text-white text-sm">
-                        {game.teamScores.A}
-                      </strong>
-                      <span className="text-[10px] text-[#9EB3A8]">
-                        ({game.teamScores.A >= 15 ? 'B' : 'M'})
-                      </span>
-                    </div>
-
-                    <span className="text-[10px] uppercase tracking-wider text-[#F2D283] font-bold shrink-0">
-                      a 30 pts
-                    </span>
-
-                    <div className="flex items-center gap-1.5 min-w-0 justify-end">
-                      <span className="text-[10px] text-[#9EB3A8]">
-                        ({game.teamScores.B >= 15 ? 'B' : 'M'})
-                      </span>
-                      <strong className="tabular-nums text-white text-sm">
-                        {game.teamScores.B}
-                      </strong>
-                      <span className="truncate text-[#E4E9E6] font-medium">
-                        {mode === '1v1' ? game.players[1]?.name?.split(' ')[0] ?? 'Eq. B' : 'Eq. B'}
-                      </span>
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
           </div>
 
           {/* Match Winner Overlay */}

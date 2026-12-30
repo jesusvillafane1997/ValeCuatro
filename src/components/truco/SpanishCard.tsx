@@ -359,11 +359,13 @@ export function SpanishCard({
         initial={{ opacity: 0, y: -12, scale: 0.92 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 320, damping: 24, delay: dealIndex * 0.05 }}
-        className={`${dims} relative select-none bg-[#F7F1DF] p-1 shadow-md flex items-center justify-center overflow-hidden border border-[#CBBFA3]`}
+        className={`${dims} relative select-none bg-[#FBF6E8] p-1 shadow-md flex items-center justify-center overflow-hidden border border-[#C6B692]`}
       >
-        <div className="w-full h-full rounded-[5px] bg-[#7D1D1D] border border-[#D4AF37]/50 bg-[repeating-linear-gradient(45deg,rgba(247,241,223,0.14)_0px,rgba(247,241,223,0.14)_1.5px,transparent_1.5px,transparent_5px),repeating-linear-gradient(-45deg,rgba(247,241,223,0.14)_0px,rgba(247,241,223,0.14)_1.5px,transparent_1.5px,transparent_5px)] flex items-center justify-center">
-          <div className="w-5 h-5 rounded-full bg-[#F7F1DF] border border-[#7D1D1D] flex items-center justify-center shadow-xs">
-            <div className="w-2.5 h-2.5 rotate-45 bg-[#7D1D1D]" />
+        <div className="w-full h-full rounded-[5px] bg-[#16345A] border border-[#D4AF37]/65 bg-[repeating-linear-gradient(45deg,rgba(251,246,232,0.14)_0px,rgba(251,246,232,0.14)_1.5px,transparent_1.5px,transparent_5px),repeating-linear-gradient(-45deg,rgba(251,246,232,0.14)_0px,rgba(251,246,232,0.14)_1.5px,transparent_1.5px,transparent_5px)] flex flex-col items-center justify-center gap-0.5">
+          <div className="px-1.5 py-0.5 rounded bg-[#FBF6E8] border border-[#16345A] shadow-xs">
+            <span className="block text-[7px] font-serif font-extrabold tracking-[0.14em] text-[#16345A] uppercase">
+              HECHIZO
+            </span>
           </div>
         </div>
       </motion.div>
@@ -396,25 +398,33 @@ export function SpanishCard({
           ? 'inset 0 0 14px rgba(139,108,66,0.16), 0 10px 24px rgba(217,179,95,0.38)'
           : 'inset 0 0 14px rgba(139,108,66,0.15), 0 4px 12px rgba(0,0,0,0.3)',
       }}
-      className={`${dims} relative select-none bg-[#F7F1DF] text-[#1A1917] border transition-shadow flex flex-col justify-between p-2 ${
+      className={`${dims} relative select-none bg-[#FBF6E8] text-[#1A1917] border transition-shadow flex flex-col justify-between p-1.5 sm:p-2 ${
         isAnchoBravo
           ? 'border-[#D9B35F] ring-2 ring-[#F2D283]/85'
           : highlighted
           ? 'border-[#D9B35F] ring-2 ring-[#F2D283]/75'
-          : 'border-[#CBBFA3]'
+          : 'border-[#C6B692]'
       } ${onClick && !disabled ? 'cursor-pointer' : 'cursor-default'}`}
     >
-      {/* Traditional Pinta Frame */}
+      {/* Classic Hechizo Pinta Frame */}
       <PintaBorder suit={card.suit} />
 
-      {/* Top-left traditional serif index */}
-      <div className="relative z-10 flex items-center justify-start leading-none pl-0.5 pt-0.5">
-        <span
-          className="font-serif font-bold text-xs sm:text-sm tabular-nums tracking-tighter"
-          style={{ color: ink }}
-        >
-          {card.rank}
-        </span>
+      {/* Top-left traditional serif index + mini suit */}
+      <div className="relative z-10 flex items-center justify-between leading-none pl-0.5 pt-0.5">
+        <div className="flex flex-col items-center leading-none">
+          <span
+            className="font-serif font-bold text-xs sm:text-sm tabular-nums tracking-tighter"
+            style={{ color: ink }}
+          >
+            {card.rank}
+          </span>
+          <WoodcutSuit suit={card.suit} className="w-2.5 h-2.5 mt-0.5" />
+        </div>
+        {size !== 'sm' && (
+          <span className="text-[6px] font-serif font-bold tracking-widest uppercase text-[#8B7355]/75 pr-0.5">
+            HECHIZO
+          </span>
+        )}
       </div>
 
       {/* Hand-crafted Woodcut Center */}
@@ -422,14 +432,17 @@ export function SpanishCard({
         <TraditionalCenter rank={card.rank} suit={card.suit} size={size} />
       </div>
 
-      {/* Bottom-right inverted serif index */}
+      {/* Bottom-right inverted serif index + mini suit */}
       <div className="relative z-10 flex items-center justify-start leading-none pl-0.5 pt-0.5 rotate-180">
-        <span
-          className="font-serif font-bold text-xs sm:text-sm tabular-nums tracking-tighter"
-          style={{ color: ink }}
-        >
-          {card.rank}
-        </span>
+        <div className="flex flex-col items-center leading-none">
+          <span
+            className="font-serif font-bold text-xs sm:text-sm tabular-nums tracking-tighter"
+            style={{ color: ink }}
+          >
+            {card.rank}
+          </span>
+          <WoodcutSuit suit={card.suit} className="w-2.5 h-2.5 mt-0.5" />
+        </div>
       </div>
     </motion.button>
   );

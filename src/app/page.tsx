@@ -102,7 +102,7 @@ export default function LobbyPage() {
   // Open public tables & filter
   const [openTables, setOpenTables] = useState<OpenTableRow[]>([]);
   const [loadingTables, setLoadingTables] = useState(false);
-  const [tableFilter, setTableFilter] = useState<'all' | '1v1' | '2v2' | 'free' | 'paid'>('all');
+  const [tableFilter, setTableFilter] = useState<'all' | '1v1' | '2v2' | '3v3' | 'free'>('all');
 
   // Active / Waiting match state
   const [activeMatch, setActiveMatch] = useState<{
@@ -668,8 +668,8 @@ export default function LobbyPage() {
     return openTables.filter((t) => {
       if (tableFilter === '1v1') return t.mode === '1v1';
       if (tableFilter === '2v2') return t.mode === '2v2';
+      if (tableFilter === '3v3') return t.mode === '3v3';
       if (tableFilter === 'free') return t.buy_in_ars === 0;
-      if (tableFilter === 'paid') return t.buy_in_ars > 0;
       return true;
     });
   }, [openTables, tableFilter]);
@@ -1430,7 +1430,7 @@ export default function LobbyPage() {
                         { id: 'all', label: 'Todas' },
                         { id: '1v1', label: '1v1' },
                         { id: '2v2', label: '2v2' },
-                        { id: 'paid', label: 'Por ARS' },
+                        { id: '3v3', label: '3v3' },
                         { id: 'free', label: 'Gratis' },
                       ] as const
                     ).map((f) => (
