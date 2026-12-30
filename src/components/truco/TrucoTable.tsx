@@ -103,6 +103,8 @@ export function TrucoTable({
   const [activeSenas, setActiveSenas] = useState<Record<number, SenaType>>({});
   const [showSenasWheel, setShowSenasWheel] = useState(false);
   const [showReactions, setShowReactions] = useState(false);
+  const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
+  const [leaving, setLeaving] = useState(false);
   const [pvpError, setPvpError] = useState<string | null>(null);
   const [reactionBubble, setReactionBubble] = useState<{
     text: string;
@@ -373,11 +375,31 @@ export function TrucoTable({
   const otherPlayers = game.players.filter((p) => p.seatIndex !== mySeatIndex);
   const netPrize = Math.round(game.escrowArs * 0.92);
 
-  const handleLeave = () => {
-    if (isPvp && pvpRoom?.status === 'waiting') {
-      leavePvpRoom(matchId, localPlayerId);
+  const handleLeave = async () => {
+    setLeaving(true);
+    try {
+      if (supabasePvp) {
+        await fetch('/api/match/leave', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ matchId }),
+        });
+      } else if (isPvp && pvpRoom?.status === 'waiting') {
+        leavePvpRoom(matchId, localPlayerId);
+      }
+    } finally {
+      setLeaving(false);
+      setShowLeaveConfirm(false);
+      onExit?.();
     }
-    onExit?.();
+  };
+
+  const requestLeave = () => {
+    if (!isWaitingForPlayers && !game.matchWinner) {
+      setShowLeaveConfirm(true);
+      return;
+    }
+    handleLeave();
   };
 
   return (
@@ -387,11 +409,14 @@ export function TrucoTable({
         <div className="flex items-center gap-3 min-w-0">
           {onExit && (
             <button
-              onClick={handleLeave}
-              className="p-2 rounded-full bg-[#164A34]/80 hover:bg-[#1D5C41] border border-white/[0.08] text-white transition ease-fluid"
-              title="Volver al Lobby"
+              type="button"
+              onClick={requestLeave}
+              disabled={leaving}
+              className="px-3 py-1.5 rounded-full bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/35 text-rose-100 text-xs font-bold inline-flex items-center gap-1.5 transition ease-fluid"
+              title="Salir de la mesa"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Salir</span>
             </button>
           )}
           <Wordmark size="sm" />
@@ -970,6 +995,39 @@ export function TrucoTable({
               )}
             </div>
           </div>
+
+          {/* Leave Table Confirmation Modal */}
+          {showLeaveConfirm && (
+            <div className="absolute inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="w-full max-w-sm rounded-3xl bg-[#164A34] border border-white/15 p-5 text-center space-y-4 shadow-2xl">
+                <h3 className="text-lg font-bold text-white">
+                  ¿Abandonar la mesa?
+                </h3>
+                <p className="text-xs text-[#E4E9E6] leading-relaxed">
+                  Si salís de la mesa ahora, <strong className="text-rose-300">perdés la partida</strong> y se le otorga la victoria al rival.
+                  {buyInArs > 0 && ' El pozo se liquidará automáticamente al ganador.'}
+                </p>
+                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    disabled={leaving}
+                    onClick={() => setShowLeaveConfirm(false)}
+                    className="min-h-[44px] px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition"
+                  >
+                    Seguir jugando
+                  </button>
+                  <button
+                    type="button"
+                    disabled={leaving}
+                    onClick={handleLeave}
+                    className="min-h-[44px] px-4 py-2 rounded-full bg-rose-500 hover:bg-rose-600 text-xs font-bold text-white transition disabled:opacity-50"
+                  >
+                    {leaving ? 'Saliendo...' : 'Salir y perder'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Match Winner Overlay */}
           {game.matchWinner && (
