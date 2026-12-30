@@ -241,7 +241,7 @@ function TraditionalCourtFigure({
         )}
       </svg>
       <div className="flex items-center justify-center">
-        <HachazoSuitArt suit={suit} className={size === 'sm' ? 'w-3 h-3' : 'w-4 h-4'} />
+        <HachazoSuitArt suit={suit} className={size === 'sm' ? 'w-4 h-4' : 'w-5 h-5'} />
       </div>
     </div>
   );
@@ -265,16 +265,16 @@ function ProceduralCardCenter({
       <HachazoSuitArt
         suit={suit}
         ornate
-        className={size === 'sm' ? 'w-9 h-9' : size === 'lg' ? 'w-18 h-18' : 'w-14 h-14'}
+        className={size === 'sm' ? 'w-11 h-11' : size === 'lg' ? 'w-20 h-20' : 'w-16 h-16'}
       />
     );
   }
 
-  const pipSize = size === 'sm' ? 'w-3 h-3' : size === 'lg' ? 'w-5 h-5' : 'w-4 h-4';
+  const pipSize = size === 'sm' ? 'w-4 h-4' : size === 'lg' ? 'w-7 h-7' : 'w-5 h-5 sm:w-6 sm:h-6';
 
   if (rank === 2) {
     return (
-      <div className="flex flex-col items-center justify-between h-full py-1">
+      <div className="flex flex-col items-center justify-between h-full py-0.5">
         <HachazoSuitArt suit={suit} className={pipSize} />
         <HachazoSuitArt suit={suit} className={pipSize} inverted />
       </div>
@@ -293,7 +293,7 @@ function ProceduralCardCenter({
 
   if (rank === 4) {
     return (
-      <div className="grid grid-cols-2 gap-x-2 gap-y-2">
+      <div className="grid grid-cols-2 gap-x-1 gap-y-1.5">
         <HachazoSuitArt suit={suit} className={pipSize} />
         <HachazoSuitArt suit={suit} className={pipSize} />
         <HachazoSuitArt suit={suit} className={pipSize} inverted />
@@ -305,7 +305,7 @@ function ProceduralCardCenter({
   if (rank === 5) {
     return (
       <div className="relative flex items-center justify-center">
-        <div className="grid grid-cols-2 gap-x-2.5 gap-y-2.5">
+        <div className="grid grid-cols-2 gap-x-1.5 gap-y-2">
           <HachazoSuitArt suit={suit} className={pipSize} />
           <HachazoSuitArt suit={suit} className={pipSize} />
           <HachazoSuitArt suit={suit} className={pipSize} inverted />
@@ -320,7 +320,7 @@ function ProceduralCardCenter({
 
   if (rank === 6) {
     return (
-      <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
+      <div className="grid grid-cols-2 gap-x-1 gap-y-0.5">
         <HachazoSuitArt suit={suit} className={pipSize} />
         <HachazoSuitArt suit={suit} className={pipSize} />
         <HachazoSuitArt suit={suit} className={pipSize} />
@@ -334,7 +334,7 @@ function ProceduralCardCenter({
   // 7
   return (
     <div className="relative flex items-center justify-center">
-      <div className="grid grid-cols-2 gap-x-2.5 gap-y-0.5">
+      <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5">
         <HachazoSuitArt suit={suit} className={pipSize} />
         <HachazoSuitArt suit={suit} className={pipSize} />
         <HachazoSuitArt suit={suit} className={pipSize} />
@@ -422,7 +422,9 @@ export function SpanishCard({
           ? '0 10px 24px rgba(217,179,95,0.4)'
           : '0 6px 16px rgba(0,0,0,0.36)',
       }}
-      className={`${dims} relative select-none bg-white text-[#111111] border transition-shadow overflow-hidden flex flex-col justify-between p-2 ${
+      className={`${dims} relative select-none bg-white text-[#111111] border transition-shadow overflow-hidden flex flex-col justify-between ${
+        size === 'sm' ? 'p-1.5' : 'p-1.5 sm:p-2'
+      } ${
         isAnchoBravo
           ? 'border-[#D9B35F] ring-2 ring-[#F2D283]/90'
           : highlighted
